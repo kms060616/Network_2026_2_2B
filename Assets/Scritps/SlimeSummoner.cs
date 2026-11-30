@@ -1,3 +1,4 @@
+using NUnit.Framework.Interfaces;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -17,7 +18,7 @@ public class SlimeSummoner : MonoBehaviour
 
     private void Awake()
     {
-        gold = startingGold;
+        gold = startingGold + AdRunState.ConsumeStartingBonus();
         UpdateGoldText();
     }
 
