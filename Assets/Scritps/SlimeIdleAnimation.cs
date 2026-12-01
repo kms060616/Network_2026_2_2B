@@ -45,8 +45,7 @@ public class SlimeIdleAnimation : MonoBehaviour
     {
         if (!isActiveAndEnabled ||
             !spriteRenderer.enabled ||
-            Time.timeScale == 0f ||
-            (unit != null && unit.IsDispatched))
+            Time.timeScale == 0f)
         {
             return;
         }
@@ -70,8 +69,7 @@ public class SlimeIdleAnimation : MonoBehaviour
     {
         if (Time.timeScale == 0f ||
             spriteRenderer.sprite == null ||
-            !spriteRenderer.enabled ||
-            (unit != null && unit.IsDispatched))
+            !spriteRenderer.enabled)
         {
             return;
         }

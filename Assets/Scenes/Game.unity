@@ -1917,7 +1917,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &433044449
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2675,6 +2675,7 @@ MonoBehaviour:
   waveManager: {fileID: 1595857531}
   summoner: {fileID: 1215344945}
   dispatchText: {fileID: 1017812131}
+  miniBossPrefab: {fileID: 2767853850418342877, guid: ce9b6930b80102840bae6eb4a405f734, type: 3}
   firstBossHealth: 400
   healthGrowth: 2.5
   rewardGold: 100
@@ -3665,6 +3666,7 @@ RectTransform:
   - {fileID: 886174211}
   - {fileID: 1299060209}
   - {fileID: 433044449}
+  - {fileID: 1455767447}
   m_Father: {fileID: 2111748335}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -4826,7 +4828,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1099915917
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6091,6 +6093,78 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1388639545}
+  m_CullTransparentMesh: 1
+--- !u!1 &1455767446
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1455767447}
+  - component: {fileID: 1455767449}
+  - component: {fileID: 1455767448}
+  m_Layer: 5
+  m_Name: BattleView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1455767447
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1455767446}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 882326202}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 2, y: -13.5}
+  m_SizeDelta: {x: 436, y: -227}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1455767448
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1455767446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Texture: {fileID: 0}
+  m_UVRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+--- !u!222 &1455767449
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1455767446}
   m_CullTransparentMesh: 1
 --- !u!1 &1481330429
 GameObject:
@@ -7480,7 +7554,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1717926017
 RectTransform:
   m_ObjectHideFlags: 0
@@ -8005,6 +8079,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1855497741}
   - component: {fileID: 1855497740}
+  - component: {fileID: 1855497742}
   m_Layer: 0
   m_Name: DispatchPanelUI
   m_TagString: Untagged
@@ -8024,16 +8099,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcadc0b6d79e642499633eb2705e53b6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DispatchPanelUI
-  projectileLayer: {fileID: 433044449}
-  projectilePrefab: {fileID: 2119121482622337420, guid: f1a386c3081c0d246a28ede1037aba70, type: 3}
-  projectileDuration: 0.18
   dispatchManager: {fileID: 618530640}
   waveManager: {fileID: 1595857531}
   panel: {fileID: 882326201}
-  bossPortrait: {fileID: 1717926019}
   bossHealthSlider: {fileID: 505247479}
-  unitContainer: {fileID: 1099915917}
-  unitIconPrefab: {fileID: 1058431268875061008, guid: 571d5e6b06d8bde4f89c80ad6c688321, type: 3}
 --- !u!4 &1855497741
 Transform:
   m_ObjectHideFlags: 0
@@ -8049,6 +8118,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1855497742
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1855497739}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be578dc4a8e456944bd0876f8c8637c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DispatchBattleView
+  battleImage: {fileID: 1455767448}
+  resolution: 768
+  cameraSize: 3
+  background: {r: 0.12, g: 0.18, b: 0.14, a: 1}
 --- !u!1 &1909027973
 GameObject:
   m_ObjectHideFlags: 0

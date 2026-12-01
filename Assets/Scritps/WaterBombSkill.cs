@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 public class WaterBombSkill : MonoBehaviour
 {
+    private int combatId;
     [SerializeField] private SlimeProjectile dropletPrefab;
 
     public void Initialize(
@@ -18,6 +19,7 @@ public class WaterBombSkill : MonoBehaviour
         SlimeSkillEffect explosionEffect,
         Color color)
     {
+        combatId = CombatSpace.At(center);
         transform.position = center;
 
         StartCoroutine(Execute(
@@ -59,9 +61,7 @@ public class WaterBombSkill : MonoBehaviour
         }
 
         // 첫 번째 범위 피해
-        EnemyHealth[] enemies = FindObjectsByType<EnemyHealth>(
-            FindObjectsSortMode.None
-        );
+        EnemyHealth[] enemies = CombatSpace.FindEnemies(combatId);
 
         float radiusSquared = explosionRadius * explosionRadius;
 
@@ -102,9 +102,7 @@ public class WaterBombSkill : MonoBehaviour
         );
 
         // 후속 발사 시점에 살아 있는 주변 적을 찾습니다.
-        enemies = FindObjectsByType<EnemyHealth>(
-            FindObjectsSortMode.None
-        );
+        enemies = CombatSpace.FindEnemies(combatId);
 
         List<EnemyHealth> candidates = new();
         float searchSquared = searchRadius * searchRadius;

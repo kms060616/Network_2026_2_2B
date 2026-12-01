@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class GroundSkillArea : MonoBehaviour
 {
+    private int combatId;
     [SerializeField] private SpriteRenderer areaRenderer;
 
     private readonly HashSet<EnemyHealth> stunnedEnemies = new();
@@ -34,6 +35,7 @@ public class GroundSkillArea : MonoBehaviour
         Color color,
         SlimeSkillEffect effectPrefab)
     {
+        combatId = CombatSpace.At(center);
         transform.position = center;
 
         damagePerTick = Mathf.Max(0f, damage);
@@ -49,13 +51,13 @@ public class GroundSkillArea : MonoBehaviour
         stunnedEnemies.Clear();
 
         SetupVisual(radius, color);
-        
+
         initialized = true;
 
         // 생성 시 범위 안의 적에게 첫 피해와 스턴을 적용합니다.
         EnemyHealth[] enemies = FindEnemies();
 
-        
+
 
         tickEffectPrefab = effectPrefab;
         tickEffectColor = color;
@@ -73,7 +75,7 @@ public class GroundSkillArea : MonoBehaviour
 
         EnemyHealth[] enemies = FindEnemies();
 
-        
+
 
         // 생성 직후 피해와 중복되지 않도록 다음 주기부터 처리합니다.
         while (nextTickTime <= elapsed &&
@@ -93,9 +95,7 @@ public class GroundSkillArea : MonoBehaviour
 
     private EnemyHealth[] FindEnemies()
     {
-        return FindObjectsByType<EnemyHealth>(
-            FindObjectsSortMode.None
-        );
+        return CombatSpace.FindEnemies(combatId);
     }
 
     private bool IsInside(EnemyHealth enemy)

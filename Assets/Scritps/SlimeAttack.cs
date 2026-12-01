@@ -39,7 +39,7 @@ public class SlimeAttack : MonoBehaviour
 
     private void Update()
     {
-        if (unit.IsDispatched || Time.timeScale == 0f)
+        if (Time.timeScale == 0f)
             return;
 
         SlimeData data = unit.Data;
@@ -49,8 +49,10 @@ public class SlimeAttack : MonoBehaviour
 
         cooldown = Mathf.Max(0f, cooldown - Time.deltaTime);
 
-        if (!IsValidTarget(target, data.attackRange))
-            target = FindNearestEnemy(data.attackRange);
+        float range = unit.IsDispatched ? 12f : data.attackRange;
+
+        if (!IsValidTarget(target, range))
+            target = FindNearestEnemy(range);
 
         if (target == null || cooldown > 0f)
             return;
@@ -106,14 +108,15 @@ public class SlimeAttack : MonoBehaviour
                 target
             );
         }
-        skillRunner.NotifyBasicAttack(targetPosition);
+
     }
 
     private bool IsValidTarget(EnemyHealth enemy, float range)
     {
         if (enemy == null ||
             enemy.IsDead ||
-            !enemy.isActiveAndEnabled)
+            !enemy.isActiveAndEnabled ||
+            enemy.CombatId != CombatSpace.At(transform.position))
         {
             return false;
         }
@@ -129,9 +132,7 @@ public class SlimeAttack : MonoBehaviour
         EnemyHealth nearest = null;
         float nearestDistanceSquared = range * range;
 
-        EnemyHealth[] enemies = FindObjectsByType<EnemyHealth>(
-            FindObjectsSortMode.None
-        );
+        EnemyHealth[] enemies = CombatSpace.FindEnemies(CombatSpace.At(transform.position));
 
         foreach (EnemyHealth enemy in enemies)
         {

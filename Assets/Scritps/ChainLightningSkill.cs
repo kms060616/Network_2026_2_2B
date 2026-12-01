@@ -4,6 +4,7 @@ using System.Collections;
 
 public class ChainLightningSkill : MonoBehaviour
 {
+    private int combatId;
     [SerializeField] private LightningBolt boltPrefab;
 
     private readonly HashSet<EnemyHealth> visited = new();
@@ -20,6 +21,7 @@ public class ChainLightningSkill : MonoBehaviour
     Color color,
     float stunTime)
     {
+        combatId = CombatSpace.At(origin);
         stunDuration = Mathf.Max(0f, stunTime);
 
         StartCoroutine(Execute(
@@ -106,6 +108,7 @@ public class ChainLightningSkill : MonoBehaviour
     private bool IsValid(EnemyHealth enemy)
     {
         return enemy != null &&
+               enemy.CombatId == combatId &&
                !enemy.IsDead &&
                enemy.isActiveAndEnabled &&
                !visited.Contains(enemy);
@@ -116,9 +119,7 @@ public class ChainLightningSkill : MonoBehaviour
         EnemyHealth nearest = null;
         float bestDistance = range * range;
 
-        EnemyHealth[] enemies = FindObjectsByType<EnemyHealth>(
-            FindObjectsSortMode.None
-        );
+        EnemyHealth[] enemies = CombatSpace.FindEnemies(combatId);
 
         foreach (EnemyHealth enemy in enemies)
         {

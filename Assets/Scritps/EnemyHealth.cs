@@ -8,7 +8,18 @@ public class EnemyHealth : MonoBehaviour
 
     private static readonly HashSet<EnemyHealth> aliveEnemies = new();
 
-    public static int AliveCount => aliveEnemies.Count;
+    public int CombatId { get; private set; }
+    public event Action Died;
+    public static int AliveCount
+    {
+        get
+        {
+            int count = 0;
+            foreach (var enemy in aliveEnemies)
+                if (enemy != null && enemy.CombatId == 0 && !enemy.IsDead) count++;
+            return count;
+        }
+    }
 
     [SerializeField, Min(1f)] private float maxHealth = 30f;
     [SerializeField, Min(0)] private int goldReward = 10;
@@ -30,6 +41,7 @@ public class EnemyHealth : MonoBehaviour
 
     private void Awake()
     {
+        CombatId = CombatSpace.At(transform.position);
         CurrentHealth = maxHealth;
     }
 
@@ -75,7 +87,8 @@ public class EnemyHealth : MonoBehaviour
             // Destroy 완료를 기다리지 않고 적 수에서 제외합니다.
             aliveEnemies.Remove(this);
 
-            EnemyDefeated?.Invoke(goldReward);
+            if (CombatId == 0) EnemyDefeated?.Invoke(goldReward);
+            Died?.Invoke();
             Destroy(gameObject);
         }
     }

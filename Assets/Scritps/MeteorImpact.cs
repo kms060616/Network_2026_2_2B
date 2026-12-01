@@ -2,6 +2,17 @@ using UnityEngine;
 
 public class MeteorImpact : MonoBehaviour
 {
+
+    [Header("추가 충돌 이펙트")]
+    [SerializeField, Range(0, 12)]
+    private int extraEffectCount = 4;
+
+    [SerializeField, Range(0f, 1f)]
+    private float extraSpreadRatio = 0.6f;
+
+    [SerializeField, Range(0.1f, 1f)]
+    private float extraEffectScale = 0.45f;
+    private int combatId;
     [SerializeField]
     private Vector3 fallOffset =
         new Vector3(2f, 5f, 0f);
@@ -28,6 +39,7 @@ public class MeteorImpact : MonoBehaviour
         SlimeSkillEffect effect,
         Color color)
     {
+        combatId = CombatSpace.At(center);
         impactPosition = center;
         startPosition = center + fallOffset;
 
@@ -69,18 +81,38 @@ public class MeteorImpact : MonoBehaviour
 
         if (impactEffect != null)
         {
-            SlimeSkillEffect effect = Instantiate(
+            // 중앙의 큰 충돌 이펙트
+            SlimeSkillEffect mainEffect = Instantiate(
                 impactEffect,
                 impactPosition,
                 Quaternion.identity
             );
 
-            effect.Initialize(radius, effectColor);
+            mainEffect.Initialize(radius, effectColor);
+
+            // 주변에 퍼지는 작은 충돌 이펙트
+            for (int i = 0; i < extraEffectCount; i++)
+            {
+                Vector2 offset =
+                    Random.insideUnitCircle * radius * extraSpreadRatio;
+
+                Vector3 position = impactPosition +
+                    new Vector3(offset.x, offset.y, 0f);
+
+                SlimeSkillEffect extraEffect = Instantiate(
+                    impactEffect,
+                    position,
+                    Quaternion.identity
+                );
+
+                extraEffect.Initialize(
+                    radius * extraEffectScale,
+                    effectColor
+                );
+            }
         }
 
-        EnemyHealth[] enemies = FindObjectsByType<EnemyHealth>(
-            FindObjectsSortMode.None
-        );
+        EnemyHealth[] enemies = CombatSpace.FindEnemies(combatId);
 
         float radiusSquared = radius * radius;
 
