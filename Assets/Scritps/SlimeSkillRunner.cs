@@ -10,6 +10,12 @@ public class SlimeSkillRunner : MonoBehaviour
     public float RemainingCooldown => cooldownRemaining;
     public int AttackCount => attackCount;
 
+    private DispatchManager dispatchCombat;
+    public void SetDispatchCombat(DispatchManager manager)
+    {
+        dispatchCombat = manager;
+    }
+
     private SlimeUnit unit;
     private SlimeData previousData;
     private SlimeSkillData previousSkill;
@@ -58,7 +64,8 @@ public class SlimeSkillRunner : MonoBehaviour
 
     private void Update()
     {
-        if (unit.IsDispatched)
+        if (unit.IsDispatched && (dispatchCombat == null ||
+            !dispatchCombat.CanUseDispatchSkill(unit)))
             return;
         if (Time.timeScale == 0f)
             return;
@@ -97,6 +104,12 @@ public class SlimeSkillRunner : MonoBehaviour
         if (mana < cost || cooldownRemaining > 0f)
             return;
 
+        if (unit.IsDispatched)
+        {
+            Activate(skill, Vector3.zero);
+            return;
+        }
+
         EnemyHealth target = FindNearestEnemy(data.attackRange);
 
         if (target == null)
@@ -111,8 +124,19 @@ public class SlimeSkillRunner : MonoBehaviour
     Vector3 targetPosition,
     EnemyHealth attackTarget = null)
     {
-        if (unit.IsDispatched)
-            return;
+        if (unit.IsDispatched) return;
+        ProcessBasicAttack(targetPosition, attackTarget);
+    }
+
+    public void NotifyDispatchAttack(DispatchManager manager)
+    {
+        if (manager == null || dispatchCombat != manager ||
+            !manager.CanUseDispatchSkill(unit)) return;
+        ProcessBasicAttack(Vector3.zero, null);
+    }
+
+    private void ProcessBasicAttack(Vector3 targetPosition, EnemyHealth attackTarget)
+    {
         if (!isActiveAndEnabled || Time.timeScale == 0f)
             return;
 
@@ -151,6 +175,20 @@ public class SlimeSkillRunner : MonoBehaviour
     Vector3 center,
     EnemyHealth primaryTarget = null)
     {
+        if (unit.IsDispatched)
+        {
+            if (dispatchCombat != null &&
+                dispatchCombat.TryUseSkill(unit, skill))
+            {
+                cooldownRemaining = Mathf.Max(0f, skill.cooldown);
+                if (skill.triggerType == SkillTriggerType.Mana)
+                    mana = Mathf.Max(0f, mana - Mathf.Max(1f, skill.manaCost));
+                if (logSkillUse)
+                    Debug.Log($"{name}: 파견 스킬 {skill.skillName} 발동!", this);
+            }
+            return;
+        }
+
         cooldownRemaining = Mathf.Max(0f, skill.cooldown);
 
         if (skill.effectType == SkillEffectType.WaterBomb)
@@ -242,10 +280,10 @@ public class SlimeSkillRunner : MonoBehaviour
     skill.effectColor,
     skill.effectPrefab
 );
-            
 
 
-                return;
+
+            return;
         }
 
         if (skill.effectType == SkillEffectType.Meteor)
