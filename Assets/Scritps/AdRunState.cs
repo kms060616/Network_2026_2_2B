@@ -34,6 +34,13 @@ public static class AdRunState
         PlayerPrefs.Save();
     }
 
+    // 코인 사용 보상은 광고 통계에 포함하지 않습니다.
+    public static void QueuePurchasedReward()
+    {
+        PlayerPrefs.SetInt(BonusKey, RewardGold);
+        PlayerPrefs.Save();
+    }
+
     public static int ConsumeStartingBonus()
     {
         int bonus = PlayerPrefs.GetInt(BonusKey, 0);

@@ -15,6 +15,10 @@ public class ResultUI : MonoBehaviour
     [SerializeField] private TMP_Text rewardStatusText;
     [SerializeField, Min(0f)] private float adCooldown = 30f;
 
+    [Header("지원 코인 사용")]
+    [SerializeField] private Button coinRewardButton;
+    [SerializeField, Min(1)] private int coinRewardCost = 30;
+    private bool coinBusy;
     private bool restarting;
     private bool adBusy;
     private bool resultShown;
@@ -37,15 +41,22 @@ public class ResultUI : MonoBehaviour
     {
         DummyAds ads = DummyAds.Instance;
         bool ready = ads != null && ads.IsRewardedReady();
+        bool purchaseBusy = DummyIAP.IsBusy;
+        if (coinRewardButton != null)
+        {
+            coinRewardButton.gameObject.SetActive(!rewardClaimed);
+            coinRewardButton.interactable = SlimeIAPService.Ready &&
+                DummyIAP.Coins >= coinRewardCost && !coinBusy && !purchaseBusy && !adBusy && !restarting;
+        }
 
         if (rewardedButton != null)
         {
             rewardedButton.gameObject.SetActive(!rewardClaimed && ready);
-            rewardedButton.interactable = !adBusy && !restarting;
+            rewardedButton.interactable = !adBusy && !restarting && !coinBusy && !purchaseBusy;
         }
 
         if (retryButton != null)
-            retryButton.interactable = !adBusy && !restarting;
+            retryButton.interactable = !adBusy && !restarting && !coinBusy && !purchaseBusy;
     }
 
     public void Show(bool cleared, string message, int reachedWave, float playTime)
@@ -86,7 +97,7 @@ public class ResultUI : MonoBehaviour
 
     public void WatchAdForStartingGold()
     {
-        if (!resultShown || restarting || adBusy || rewardClaimed) return;
+        if (!resultShown || restarting || adBusy || coinBusy || DummyIAP.IsBusy || rewardClaimed) return;
 
         DummyAds ads = DummyAds.Instance;
         if (ads == null || !ads.IsRewardedReady())
@@ -127,9 +138,31 @@ public class ResultUI : MonoBehaviour
         else Debug.Log(message, this);
     }
 
+    public void SpendCoinsForStartingGold()
+    {
+        if (!resultShown || restarting || adBusy || coinBusy || rewardClaimed ||
+            !SlimeIAPService.Ready || DummyIAP.IsBusy) return;
+        coinBusy = true;
+        SetRewardStatus("지원 코인 사용 중...");
+        RefreshButtons();
+        DummyIAP.Spend(coinRewardCost, ok =>
+        {
+            if (ok) AdRunState.QueuePurchasedReward();
+            if (this == null) return;
+            coinBusy = false;
+            if (ok)
+            {
+                rewardClaimed = true;
+                SetRewardStatus("코인 사용 완료! 다음 판 시작 골드 +50");
+            }
+            else SetRewardStatus("코인 부족 또는 저장 실패. 지급되지 않았습니다.");
+            RefreshButtons();
+        });
+    }
+
     public void Retry()
     {
-        if (!resultShown || restarting || adBusy) return;
+        if (!resultShown || restarting || adBusy || coinBusy || DummyIAP.IsBusy) return;
 
         Scene scene = SceneManager.GetActiveScene();
         if (scene.buildIndex < 0)
@@ -146,7 +179,7 @@ public class ResultUI : MonoBehaviour
         bool enoughTime = Time.realtimeSinceStartup -
             AdRunState.LastInterstitialTime >= adCooldown;
 
-        if (enoughPlays && enoughTime && ads != null && ads.IsInterstitialReady())
+        if (!SlimeIAPService.NoAds && enoughPlays && enoughTime && ads != null && ads.IsInterstitialReady())
         {
             AdRunState.RecordInterstitial();
             ads.ShowInterstitial(Reload);

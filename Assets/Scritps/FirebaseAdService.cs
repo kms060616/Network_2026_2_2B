@@ -17,6 +17,8 @@ public class FirebaseAdService : MonoBehaviour
     [Header("Network")]
     [SerializeField, Min(1f)] private float retrySeconds = 10f;
 
+    public string IdToken => IsReady ? idToken : "";
+    public string DatabaseUrl => databaseUrl;
     public string Uid { get; private set; } = "";
     public bool IsReady => HasValidLogin;
     public bool LoginStarted { get; private set; }

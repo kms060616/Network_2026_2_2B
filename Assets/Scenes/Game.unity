@@ -2933,7 +2933,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &730380756
 RectTransform:
   m_ObjectHideFlags: 0
@@ -8770,6 +8770,8 @@ MonoBehaviour:
   rewardedButton: {fileID: 1936386896}
   rewardStatusText: {fileID: 921343748}
   adCooldown: 30
+  coinRewardButton: {fileID: 0}
+  coinRewardCost: 30
 --- !u!4 &2024327230
 Transform:
   m_ObjectHideFlags: 0
