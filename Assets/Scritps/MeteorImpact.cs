@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class MeteorImpact : MonoBehaviour
 {
+    public event System.Action<int> Impacted;
+    public Transform EffectParent { get; set; }
 
     [Header("추가 충돌 이펙트")]
     [SerializeField, Range(0, 12)]
@@ -85,7 +87,8 @@ public class MeteorImpact : MonoBehaviour
             SlimeSkillEffect mainEffect = Instantiate(
                 impactEffect,
                 impactPosition,
-                Quaternion.identity
+                Quaternion.identity,
+                EffectParent
             );
 
             mainEffect.Initialize(radius, effectColor);
@@ -102,7 +105,8 @@ public class MeteorImpact : MonoBehaviour
                 SlimeSkillEffect extraEffect = Instantiate(
                     impactEffect,
                     position,
-                    Quaternion.identity
+                    Quaternion.identity,
+                    EffectParent
                 );
 
                 extraEffect.Initialize(
@@ -115,6 +119,7 @@ public class MeteorImpact : MonoBehaviour
         EnemyHealth[] enemies = CombatSpace.FindEnemies(combatId);
 
         float radiusSquared = radius * radius;
+        int hitCount = 0;
 
         foreach (EnemyHealth enemy in enemies)
         {
@@ -128,6 +133,7 @@ public class MeteorImpact : MonoBehaviour
                 continue;
 
             enemy.TakeDamage(damage);
+            hitCount++;
 
             // 피해를 받고 살아남은 적에게만 스턴을 적용합니다.
             if (!enemy.IsDead &&
@@ -137,6 +143,7 @@ public class MeteorImpact : MonoBehaviour
             }
         }
 
+        Impacted?.Invoke(hitCount);
         gameObject.SetActive(false);
         Destroy(gameObject);
     }

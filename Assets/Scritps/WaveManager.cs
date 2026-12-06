@@ -56,7 +56,7 @@ public class WaveManager : MonoBehaviour
     private bool ready;
     private bool gameEnded;
 
-    private void Start()
+    private IEnumerator Start()
     {
         Time.timeScale = 1f;
 
@@ -65,7 +65,14 @@ public class WaveManager : MonoBehaviour
             if (statusText != null)
                 statusText.text = "웨이브 설정을 확인해주세요.";
 
-            return;
+            yield break;
+        }
+
+        // 시간을 멈추지 않으므로 튜토리얼의 입력·애니메이션은 계속됩니다.
+        while (TutorialManager.IsRunning)
+        {
+            if (waveText != null) waveText.text = "튜토리얼 진행 중";
+            yield return null;
         }
 
         ready = true;

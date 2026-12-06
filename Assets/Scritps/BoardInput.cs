@@ -13,6 +13,13 @@ public class BoardInput : MonoBehaviour
     private BoardCell selectedCell;
 
     public SlimeUnit SelectedUnit => selectedUnit;
+    public bool MergeMode => mergeMode;
+    public void SetMergeMode(bool value)
+    {
+        ClearSelection();
+        mergeMode = value;
+        UpdateModeText();
+    }
 
     private void Awake()
     {
@@ -33,6 +40,7 @@ public class BoardInput : MonoBehaviour
 
     public void ToggleMode()
     {
+        if (TutorialManager.IsRunning) return;
         if (!isActiveAndEnabled)
             return;
         ClearSelection();
@@ -52,6 +60,7 @@ public class BoardInput : MonoBehaviour
 
     public void HandleCellClick(BoardCell clickedCell)
     {
+        if (TutorialManager.IsRunning && !TutorialManager.Instance.AllowsCell(clickedCell)) return;
         if (clickedCell == null || clickedCell.IsLocked)
             return;
         if (!isActiveAndEnabled)

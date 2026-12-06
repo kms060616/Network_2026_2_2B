@@ -39,6 +39,7 @@ public class SlimeAttack : MonoBehaviour
 
     private void Update()
     {
+        if (TutorialManager.IsRunning && !TutorialManager.Instance.AllowsDemoAttack(unit)) return;
         if (Time.timeScale == 0f)
             return;
 

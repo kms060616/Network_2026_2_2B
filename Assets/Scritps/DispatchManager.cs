@@ -22,6 +22,8 @@ public class DispatchManager : MonoBehaviour
     private float respawnRemaining;
     private int defeatedCount;
     private bool bossActive;
+    private bool tutorialBattle;
+    public bool IsTutorialBattle => tutorialBattle;
     public bool IsBossActive => bossActive;
     public float BossHealth => boss != null ? boss.CurrentHealth : 0f;
     public float BossMaxHealth => boss != null ? boss.MaxHealth : bossMaxHealth;
@@ -36,7 +38,33 @@ public class DispatchManager : MonoBehaviour
             enabled = false;
             return;
         }
+        if (!TutorialManager.IsRunning) SpawnMiniBoss();
+    }
+    public bool BeginTutorialBattle(float health)
+    {
+        if (!TutorialManager.IsRunning || !isActiveAndEnabled || miniBossPrefab == null ||
+            tutorialBattle || boss != null || dispatchedUnits.Count > 0) return false;
+        tutorialBattle = true;
         SpawnMiniBoss();
+        boss.Configure(Mathf.Max(1f, health), 0);
+        return true;
+    }
+    public void EndTutorialBattle()
+    {
+        if (!tutorialBattle) return;
+        ReturnAllInternal();
+        if (boss != null)
+        {
+            boss.Died -= DefeatMiniBoss;
+            boss.gameObject.SetActive(false);
+            Destroy(boss.gameObject);
+            boss = null;
+        }
+        tutorialBattle = false;
+        bossActive = false;
+        respawnRemaining = 0f;
+        // 연습 중 발동한 스킬이 다음 보스에 명중하지 않도록 합니다.
+        CombatSpace.NextDispatch();
     }
     private bool CanOperate()
     {
@@ -46,6 +74,8 @@ public class DispatchManager : MonoBehaviour
     }
     public void DispatchSelected()
     {
+        if (TutorialManager.IsRunning &&
+            (!tutorialBattle || !TutorialManager.Instance.CanDispatchSelected(boardInput != null ? boardInput.SelectedUnit : null))) return;
         if (!CanOperate() || !bossActive) return;
         var unit = boardInput.SelectedUnit;
         if (unit == null || !unit.TryDispatch()) return;
@@ -87,6 +117,7 @@ public class DispatchManager : MonoBehaviour
     }
     public void ReturnAll()
     {
+        if (TutorialManager.IsRunning && !TutorialManager.Instance.CanReturnDispatch) return;
         if (CanOperate()) ReturnAllInternal();
     }
     private void ReturnAllInternal()
@@ -100,8 +131,9 @@ public class DispatchManager : MonoBehaviour
     private void Update()
     {
         if (waveManager == null || waveManager.IsGameEnded || Time.timeScale == 0f) return;
+        if (TutorialManager.IsRunning && !tutorialBattle) return;
         dispatchedUnits.RemoveAll(unit => unit == null || !unit.IsDispatched);
-        if (!bossActive)
+        if (!bossActive && !tutorialBattle)
         {
             respawnRemaining = Mathf.Max(0f, respawnRemaining - Time.deltaTime);
             if (respawnRemaining <= 0f) SpawnMiniBoss();
@@ -126,6 +158,12 @@ public class DispatchManager : MonoBehaviour
         if (!bossActive) return;
         bossActive = false;
         if (boss != null) boss.Died -= DefeatMiniBoss;
+        if (tutorialBattle)
+        {
+            ReturnAllInternal();
+            // 연습 처치는 골드·누적 처치·보스 강화에 반영하지 않습니다.
+            return;
+        }
         defeatedCount++;
         summoner.GrantGold(rewardGold);
         ReturnAllInternal();

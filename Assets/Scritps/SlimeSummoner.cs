@@ -45,6 +45,12 @@ public class SlimeSummoner : MonoBehaviour
 
     public void Summon()
     {
+        if (TutorialManager.IsRunning)
+        {
+            if (!PauseManager.IsPaused && Time.timeScale > 0f)
+                TutorialManager.Instance.HandleSummon();
+            return;
+        }
         if (PauseManager.IsPaused)
             return;
         if (waveManager != null && waveManager.IsGameEnded)
@@ -146,6 +152,7 @@ public class SlimeSummoner : MonoBehaviour
 
     public bool TrySell(SlimeUnit unit)
     {
+        if (TutorialManager.IsRunning) return false;
         if (PauseManager.IsPaused)
             return false;
         if (waveManager != null && waveManager.IsGameEnded)
@@ -173,6 +180,7 @@ public class SlimeSummoner : MonoBehaviour
 
     public bool TryUpgrade(SlimeUnit unit)
     {
+        if (TutorialManager.IsRunning) return false;
         if (PauseManager.IsPaused)
             return false;
         if (waveManager != null && waveManager.IsGameEnded)

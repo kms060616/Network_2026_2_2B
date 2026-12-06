@@ -10,6 +10,15 @@ public class SlimeSkillRunner : MonoBehaviour
     public float RemainingCooldown => cooldownRemaining;
     public int AttackCount => attackCount;
 
+    public event System.Action<SlimeSkillData, MeteorImpact> MeteorSpawned;
+    public void PrepareTutorialMeteor()
+    {
+        if (!TutorialManager.IsRunning || !TutorialManager.Instance.IsDemoUnit(unit)) return;
+        ResetState();
+        if (unit.Data.skill.triggerType == SkillTriggerType.AttackCount)
+            attackCount = Mathf.Max(0, unit.Data.skill.attacksRequired - 1);
+    }
+
     private SlimeUnit unit;
     private SlimeData previousData;
     private SlimeSkillData previousSkill;
@@ -58,6 +67,7 @@ public class SlimeSkillRunner : MonoBehaviour
 
     private void Update()
     {
+        if (TutorialManager.IsRunning && !TutorialManager.Instance.IsDemoUnit(unit)) return;
         if (Time.timeScale == 0f)
             return;
 
@@ -88,7 +98,8 @@ public class SlimeSkillRunner : MonoBehaviour
 
         mana = Mathf.Min(
             cost,
-            mana + skill.manaRecovery *
+            mana + (TutorialManager.IsRunning && TutorialManager.Instance.IsDemoUnit(unit)
+                ? Mathf.Max(skill.manaRecovery, cost / 3f) : skill.manaRecovery) *
                 speedMultiplier * Time.deltaTime
         );
 
@@ -114,6 +125,7 @@ public class SlimeSkillRunner : MonoBehaviour
 
     private void ProcessBasicAttack(Vector3 targetPosition, EnemyHealth attackTarget)
     {
+        if (TutorialManager.IsRunning && !TutorialManager.Instance.IsDemoUnit(unit)) return;
         if (!isActiveAndEnabled || Time.timeScale == 0f)
             return;
 
@@ -140,7 +152,8 @@ public class SlimeSkillRunner : MonoBehaviour
         else if (skill.triggerType == SkillTriggerType.Chance)
         {
             if (cooldownRemaining <= 0f &&
-                Random.value < skill.triggerChance)
+                ((TutorialManager.IsRunning && TutorialManager.Instance.IsDemoUnit(unit)) ||
+                Random.value < skill.triggerChance))
             {
                 Activate(skill, targetPosition, attackTarget);
             }
@@ -262,6 +275,8 @@ public class SlimeSkillRunner : MonoBehaviour
                 center,
                 Quaternion.identity
             );
+
+            MeteorSpawned?.Invoke(skill, meteor);
 
             meteor.Initialize(
                 center,
