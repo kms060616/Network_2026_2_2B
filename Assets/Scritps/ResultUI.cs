@@ -87,7 +87,7 @@ public class ResultUI : MonoBehaviour
 
         if (resultInfo != null)
         {
-            resultInfo.text = $"{message}\n도달 웨이브: {reachedWave}\n" +
+            resultInfo.text = $"난이도: {GameDifficulty.RunName}\n{message}\n도달 웨이브: {reachedWave}\n" +
                 $"플레이 시간: {totalSeconds / 60:00}:{totalSeconds % 60:00}";
         }
 

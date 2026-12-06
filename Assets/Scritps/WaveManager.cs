@@ -5,6 +5,9 @@ using UnityEngine;
 
 public class WaveManager : MonoBehaviour
 {
+    [Header("난이도")]
+    [SerializeField] private DifficultyTable difficultyTable;
+
     [Header("적 생성")]
     [SerializeField] private EnemyMovement enemyPrefab;
     [SerializeField] private Transform[] points;
@@ -59,6 +62,7 @@ public class WaveManager : MonoBehaviour
     private IEnumerator Start()
     {
         Time.timeScale = 1f;
+        GameDifficulty.BeginRun(difficultyTable);
 
         if (!ValidateSetup())
         {
@@ -198,18 +202,18 @@ public class WaveManager : MonoBehaviour
             if (currentWave == 0)
             {
                 waveText.text =
-                    $"준비: {RemainingSeconds()}초";
+                    $"[{GameDifficulty.RunName}] 준비: {RemainingSeconds()}초";
             }
             else if (currentWave < totalWaves)
             {
                 waveText.text =
-                    $"웨이브 {currentWave}/{totalWaves}" +
+                    $"[{GameDifficulty.RunName}] 웨이브 {currentWave}/{totalWaves}" +
                     $" · 다음: {RemainingSeconds()}초";
             }
             else
             {
                 waveText.text =
-                    $"웨이브 {currentWave}/{totalWaves}";
+                    $"[{GameDifficulty.RunName}] 웨이브 {currentWave}/{totalWaves}";
             }
         }
         if (!ready)
@@ -292,8 +296,9 @@ public class WaveManager : MonoBehaviour
         boss.name = $"Boss_{currentWave}";
         boss.SetPath(points);
 
-        float health = firstBossHealth +
-            (bossNumber - 1) * bossHealthGrowth;
+        float health = GameDifficulty.ScaleHealth(
+            firstBossHealth + (bossNumber - 1) * bossHealthGrowth
+        );
 
         boss.GetComponent<EnemyHealth>().Configure(
             health,
@@ -347,7 +352,7 @@ public class WaveManager : MonoBehaviour
         WaveAppearance appearance =
             waveTable.GetAppearance(row.appearanceId);
 
-        float health = Mathf.Max(1f, row.health);
+        float health = GameDifficulty.ScaleHealth(row.health);
 
         int reward = Mathf.FloorToInt(
             goldReward * row.goldMultiplier
