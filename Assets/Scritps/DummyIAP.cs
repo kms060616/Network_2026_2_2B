@@ -114,6 +114,7 @@ public class DummyIAP : MonoBehaviour
     Screen_ screen = Screen_.None;
     DummyProduct current;
     PurchaseResult result;
+    bool purchaseResultLogged;
     Action<PurchaseResult> callback;
     float prevScale = 1f;
     EventSystem eventSystem;
@@ -204,6 +205,7 @@ public class DummyIAP : MonoBehaviour
             return;
         }                        // 결제 창이 이미 떠 있으면 무시
         current = GetProduct(id); callback = onResult;
+        purchaseResultLogged = false;
         result = new PurchaseResult { productId = id, state = PurchaseState.Failed };
         if (!IsReady) { result.message = "초기화 전"; Close(); return; }
         if (current == null) { result.message = "없는 상품"; Close(); return; }
@@ -233,6 +235,7 @@ public class DummyIAP : MonoBehaviour
                 else { result.state = PurchaseState.Failed; result.message = "서버 기록 실패"; }
             }
         }
+        TrackCurrentPurchaseResult();
         screen = Screen_.Result;                                   // 결과 화면. 확인을 누르면 Close
     }
 
@@ -243,6 +246,9 @@ public class DummyIAP : MonoBehaviour
         Flag flag = new Flag();
         yield return Fulfill(product, transactionId, flag);
         pending.Remove(product.id);
+        // 대기 결제의 최종 결과는 상점을 닫았어도 기록합니다.
+        SlimeAnalyticsService.Track("purchase", "product", product.id,
+            "state", flag.ok ? "Success" : "Failed");
         LastError = flag.ok ? "" : "대기 결제 저장 실패. 다시 시도해주세요.";
         Changed();
         Debug.Log("DummyIAP: 대기하던 결제 " + product.id + (flag.ok ? " 완료" : " 실패"));
@@ -307,8 +313,16 @@ public class DummyIAP : MonoBehaviour
         onDone?.Invoke(flag.ok);
     }
 
+    private void TrackCurrentPurchaseResult()
+    {
+        if (purchaseResultLogged || result == null) return;
+        purchaseResultLogged = true;
+        SlimeAnalyticsService.Track("purchase", "product", result.productId, "state", result.state.ToString());
+    }
+
     void Close()
     {
+        TrackCurrentPurchaseResult();
         if (screen != Screen_.None) Pause(false);
         screen = Screen_.None;
         Action<PurchaseResult> cb = callback; callback = null;

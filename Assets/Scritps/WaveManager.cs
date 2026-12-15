@@ -80,6 +80,7 @@ public class WaveManager : MonoBehaviour
         }
 
         ready = true;
+        SlimeAnalyticsService.Track("game_start", "difficulty", GameDifficulty.RunType.ToString().ToLowerInvariant());
         StartCoroutine(RunWaves());
 
         Time.timeScale = 1f;
@@ -411,6 +412,8 @@ public class WaveManager : MonoBehaviour
             return;
 
         gameEnded = true;
+        SlimeAnalyticsService.Track("game_over", "score", currentWave,
+            "difficulty", GameDifficulty.RunType.ToString().ToLowerInvariant());
         StopAllCoroutines();
 
         string message = cleared

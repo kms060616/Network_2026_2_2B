@@ -2,6 +2,10 @@ using UnityEngine;
 
 public class SlimeUnit : MonoBehaviour
 {
+    public static event System.Action<SlimeUnit> MergeCompleted;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetMergeEvent() { MergeCompleted = null; }
+
     [SerializeField] private SlimeData data;
 
     public SlimeData Data => data;
@@ -178,7 +182,7 @@ public class SlimeUnit : MonoBehaviour
             return false;
         }
 
-        // 두 번째로 누른 유닛을 상위 유닛으로 변경합니다.
+        // 드롭한 대상 칸의 유닛을 상위 유닛으로 변경합니다.
         other.Initialize(result);
 
         // 처음 선택한 유닛의 칸을 비우고 유닛을 제거합니다.
@@ -190,6 +194,8 @@ public class SlimeUnit : MonoBehaviour
         gameObject.SetActive(false);
         Destroy(gameObject);
 
+        // 합성이 실제로 완료된 경우에만 대상 유닛에서 연출합니다.
+        MergeCompleted?.Invoke(other);
         return true;
     }
     public float AttackDamage

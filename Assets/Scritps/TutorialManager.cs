@@ -7,7 +7,7 @@ using UnityEngine.UI;
 [DefaultExecutionOrder(-500)]
 public class TutorialManager : MonoBehaviour
 {
-    private const string CompletedKey = "slime_tutorial_dispatch_v4";
+    private const string CompletedKey = "slime_tutorial_drag_merge_v5";
     public static TutorialManager Instance { get; private set; }
     public static bool IsRunning => Instance != null && Instance.running;
     private static bool replayRequested;
@@ -66,7 +66,6 @@ public class TutorialManager : MonoBehaviour
     private enum Step { Preparing, Summon, Select, Move, Merge, SkillDemo, SynergyPreparing, Synergy, SynergyClose, DispatchSelect, DispatchSend, DispatchOpen, DispatchObserve, DispatchReturn, Completed }
     private Step step;
     private bool running;
-    private bool previousMergeMode;
     private bool summonWasInteractable;
     private readonly Dictionary<Button, bool> buttonStates = new();
     private readonly List<SlimeUnit> practiceUnits = new();
@@ -91,7 +90,6 @@ public class TutorialManager : MonoBehaviour
         if (tutorialPanel != null) tutorialPanel.SetActive(running);
         if (finishButton != null) finishButton.gameObject.SetActive(false);
         if (!running) return;
-        if (boardInput != null) previousMergeMode = boardInput.MergeMode;
         if (synergyButton != null)
         {
             synergyButtonWasInteractable = synergyButton.interactable;
@@ -150,8 +148,7 @@ public class TutorialManager : MonoBehaviour
                 Abort("튜토리얼은 유닛이 없는 보드에서 시작해주세요.");
                 yield break;
             }
-        previousMergeMode = boardInput.MergeMode;
-        boardInput.SetMergeMode(true);
+        boardInput.ClearSelection();
         step = Step.Summon;
         if (summonButton != null) summonButton.interactable = true;
         SetGuide("1/10  소환 버튼을 눌러보세요!\n연습용 영웅 불슬라임을 무료로 소환합니다.");
@@ -214,9 +211,9 @@ public class TutorialManager : MonoBehaviour
         {
             secondUnit = SpawnPracticeUnit();
             if (secondUnit == null) { Abort("두 번째 연습 유닛 배치에 실패했습니다."); return; }
-            boardInput.SetMergeMode(true);
+            boardInput.ClearSelection();
             step = Step.Merge;
-            SetGuide("4/10  영웅 불슬라임 두 마리를 차례로 누르세요!\n같은 속성·등급을 합성하면 전설 불슬라임이 됩니다.");
+            SetGuide("4/10  영웅 불슬라임 한 마리를 다른 영웅 불슬라임 위로 드래그한 뒤 놓으세요!\n같은 속성·등급은 드래그로 합성합니다. 클릭하면 자리만 교체됩니다.");
         }
         else if (step == Step.Merge && (IsMergeResult(firstUnit) || IsMergeResult(secondUnit)))
         {
@@ -540,7 +537,6 @@ public class TutorialManager : MonoBehaviour
         foreach (var unit in practiceUnits)
             if (unit != null) unit.TryRemoveFromBoard();
         practiceUnits.Clear();
-        if (boardInput != null && cells != null) boardInput.SetMergeMode(previousMergeMode);
         foreach (var pair in buttonStates)
             if (pair.Key != null) pair.Key.interactable = pair.Value;
         buttonStates.Clear();

@@ -122,6 +122,7 @@ public class ResultUI : MonoBehaviour
             // Guard first, then grant. Closing twice cannot grant twice.
             rewardClaimed = true;
             AdRunState.QueueReward();
+            SlimeAnalyticsService.Track("ad_reward", "reward", "starting_gold_50");
             SetRewardStatus("보상 획득! 다음 판 시작 골드 +50");
         }
         else if (!rewardClaimed)
@@ -147,7 +148,11 @@ public class ResultUI : MonoBehaviour
         RefreshButtons();
         DummyIAP.Spend(coinRewardCost, ok =>
         {
-            if (ok) AdRunState.QueuePurchasedReward();
+            if (ok)
+            {
+                AdRunState.QueuePurchasedReward();
+                SlimeAnalyticsService.Track("coin_spend", "amount", coinRewardCost, "where", "starting_gold_50");
+            }
             if (this == null) return;
             coinBusy = false;
             if (ok)

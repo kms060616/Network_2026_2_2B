@@ -97,6 +97,7 @@ public class DummyAds : MonoBehaviour
 
     IEnumerator Play(DummyNetwork ad, float price, float seconds, bool rewarded, Action<bool> onClosed)
     {
+        SlimeAnalyticsService.Track("ad_show", "kind", rewarded ? "rewarded" : "interstitial");
         Impressions++; Revenue += price / 1000f; Debug.Log("노출 " + Impressions + "회, 누적 예상 수익 $" + Revenue.ToString("F4"));
         Pause(true);                                           // 광고 중: 게임 정지, 소리 끔
         showing = true; closed = false; canClose = rewarded;   // 보상형은 중간에 닫을 수 있음 (보상 없음)
