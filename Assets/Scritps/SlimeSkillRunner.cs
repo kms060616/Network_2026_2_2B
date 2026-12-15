@@ -338,31 +338,9 @@ public class SlimeSkillRunner : MonoBehaviour
 
     private EnemyHealth FindNearestEnemy(float range)
     {
-        if (unit.IsDispatched)
-            range = 12f;
-        EnemyHealth nearest = null;
-        float bestDistance = range * range;
-
-        EnemyHealth[] enemies = CombatSpace.FindEnemies(CombatSpace.At(transform.position));
-
-        foreach (EnemyHealth enemy in enemies)
-        {
-            if (enemy.IsDead || !enemy.isActiveAndEnabled)
-                continue;
-
-            Vector2 offset =
-                enemy.transform.position - transform.position;
-
-            float distance = offset.sqrMagnitude;
-
-            if (distance <= bestDistance)
-            {
-                nearest = enemy;
-                bestDistance = distance;
-            }
-        }
-
-        return nearest;
+        if (unit.IsDispatched) range = 12f;
+        return AttackTargeting.FindTarget(transform.position, range,
+            CombatSpace.At(transform.position));
     }
 
     [ContextMenu("테스트: 스킬 상태")]
@@ -379,3 +357,4 @@ public class SlimeSkillRunner : MonoBehaviour
         );
     }
 }
+

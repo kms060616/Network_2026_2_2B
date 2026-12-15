@@ -14,6 +14,7 @@ public class SlimeAttack : MonoBehaviour
 
     private EnemyHealth target;
     private float cooldown;
+    private int targetSettingVersion = -1;
 
     private void Awake()
     {
@@ -52,11 +53,15 @@ public class SlimeAttack : MonoBehaviour
 
         float range = unit.IsDispatched ? 12f : data.attackRange;
 
-        if (!IsValidTarget(target, range))
-            target = FindNearestEnemy(range);
-
-        if (target == null || cooldown > 0f)
-            return;
+        if (targetSettingVersion != AttackTargeting.Version)
+        {
+            target = null;
+            targetSettingVersion = AttackTargeting.Version;
+        }
+        if (cooldown > 0f) return;
+        target = AttackTargeting.FindTarget(transform.position, range,
+            CombatSpace.At(transform.position), target);
+        if (target == null) return;
 
         float damage = unit.AttackDamage;
         bool critical = false;
@@ -112,50 +117,6 @@ public class SlimeAttack : MonoBehaviour
 
     }
 
-    private bool IsValidTarget(EnemyHealth enemy, float range)
-    {
-        if (enemy == null ||
-            enemy.IsDead ||
-            !enemy.isActiveAndEnabled ||
-            enemy.CombatId != CombatSpace.At(transform.position))
-        {
-            return false;
-        }
-
-        Vector2 offset =
-            enemy.transform.position - transform.position;
-
-        return offset.sqrMagnitude <= range * range;
-    }
-
-    private EnemyHealth FindNearestEnemy(float range)
-    {
-        EnemyHealth nearest = null;
-        float nearestDistanceSquared = range * range;
-
-        EnemyHealth[] enemies = CombatSpace.FindEnemies(CombatSpace.At(transform.position));
-
-        foreach (EnemyHealth enemy in enemies)
-        {
-            if (!IsValidTarget(enemy, range))
-                continue;
-
-            Vector2 offset =
-                enemy.transform.position - transform.position;
-
-            float distanceSquared = offset.sqrMagnitude;
-
-            if (nearest == null ||
-                distanceSquared < nearestDistanceSquared)
-            {
-                nearest = enemy;
-                nearestDistanceSquared = distanceSquared;
-            }
-        }
-
-        return nearest;
-    }
-
     private static Color GetProjectileColor(SlimeElement element)
     {
         return element switch
@@ -168,3 +129,4 @@ public class SlimeAttack : MonoBehaviour
         };
     }
 }
+
